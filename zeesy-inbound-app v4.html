@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zee.Sy — Operations Platform</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#f0ead6;min-height:100vh}
+:root{--gold:#c9a84c;--gold-light:#e8c96e;--gold-dim:#8a6f2e;--gold-bg:#1a1600;--bg:#0a0a0a;--bg2:#141414;--bg3:#1e1e1e;--bg4:#282828;--text:#f0ead6;--text2:#a89f88;--text3:#6b6357;--border:#2a2a2a;--border2:#383838;--success-bg:#0d2e0a;--success:#2d5a27;--success-text:#7ecf72;--warn-bg:#1a1100;--warn:#5a4400;--warn-text:#d4a017;--info-bg:#001a2e;--info:#003d6b;--info-text:#4da6ff;--danger-bg:#1a0000;--danger:#5a1a1a;--danger-text:#ff7070;--finance-bg:#001a1a;--finance:#004a4a;--finance-text:#4dd9d9;--radius:8px;--radius-lg:12px;--radius-xl:16px}
+.app{max-width:500px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:48px 20px 24px}
+.login-logo-text{font-size:30px;font-weight:800;letter-spacing:.1em;color:var(--gold);text-align:center}
+.login-logo-sub{font-size:11px;color:var(--text3);letter-spacing:.15em;margin-top:3px;text-align:center}
+.login-tagline{font-size:12px;color:var(--text3);margin-top:8px;margin-bottom:32px;text-align:center}
+.login-card{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:24px}
+.login-field{margin-bottom:14px}
+.login-label{font-size:11px;color:var(--text2);margin-bottom:5px;display:block;letter-spacing:.05em;text-transform:uppercase}
+.login-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 14px;color:var(--text);font-size:15px;outline:none;transition:border .15s;-webkit-appearance:none;font-family:inherit}
+.login-input:focus{border-color:var(--gold-dim)}
+.login-input.err{border-color:var(--danger)}
+.pw-wrap{position:relative}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:4px}
+.login-btn{width:100%;background:var(--gold);color:#000;border:none;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;margin-top:6px;letter-spacing:.03em}
+.login-btn:hover{background:var(--gold-light)}
+.login-btn:disabled{opacity:.4;cursor:not-allowed}
+.login-error{background:var(--danger-bg);border:1px solid var(--danger);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--danger-text);margin-top:10px;text-align:center}
+.api-note{font-size:11px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.6}
+.api-note code{font-family:monospace;color:var(--gold-dim);font-size:10px}
+.header{background:#111;border-bottom:1px solid var(--border2);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:16px;font-weight:700;letter-spacing:.05em;color:var(--gold)}
+.logo span{color:var(--text3);font-weight:400;font-size:10px;display:block;letter-spacing:.08em}
+.header-right{display:flex;align-items:center;gap:8px}
+.role-pill{font-size:10px;padding:4px 10px;border-radius:20px;font-weight:600;letter-spacing:.04em}
+.logout-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:5px 10px;color:var(--text3);font-size:11px;cursor:pointer;transition:all .15s}
+.logout-btn:hover{color:var(--danger-text);border-color:var(--danger)}
+.content{flex:1;padding:14px;overflow-y:auto;padding-bottom:90px}
+.stat-grid{display:grid;gap:8px;margin-bottom:14px}
+.stat-grid-2{grid-template-columns:1fr 1fr}
+.stat-grid-3{grid-template-columns:repeat(3,1fr)}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 10px;text-align:center}
+.stat-label{font-size:10px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:700;color:var(--gold)}
+.stat-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.section-head{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:14px 0 8px}
+.search-row{display:flex;gap:7px;margin-bottom:10px}
+.search-input{flex:1;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 12px;color:var(--text);font-size:14px;outline:none;transition:border .15s}
+.search-input:focus{border-color:var(--gold-dim)}
+.filter-bar{display:flex;gap:5px;margin-bottom:9px;overflow-x:auto;padding-bottom:2px;-ms-overflow-style:none;scrollbar-width:none}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-chip{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:5px 11px;font-size:11px;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.filter-chip.on{background:var(--gold-bg);border-color:var(--gold-dim);color:var(--gold)}
+.product-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px;margin-bottom:8px;display:flex;gap:11px;align-items:flex-start;cursor:pointer;transition:border .15s}
+.product-card:hover{border-color:var(--border2)}
+.product-card.selected{border-color:var(--gold-dim);background:#141200}
+.product-thumb{width:50px;height:50px;border-radius:var(--radius);background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.product-thumb img{width:100%;height:100%;object-fit:cover}
+.product-info{flex:1;min-width:0}
+.sku-badge{font-size:10px;font-family:monospace;color:var(--gold);background:var(--gold-bg);border:1px solid #3a3000;border-radius:4px;padding:2px 6px;display:inline-block;margin-bottom:5px;word-break:break-all}
+.product-name{font-size:13px;color:var(--text);font-weight:500;margin-bottom:2px}
+.product-meta{font-size:11px;color:var(--text3)}
+.status-pill{font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:20px;display:inline-block}
+.s-ready{background:var(--success-bg);color:var(--success-text);border:1px solid var(--success)}
+.s-progress{background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn)}
+.s-listed{background:var(--info-bg);color:var(--info-text);border:1px solid var(--info)}
+.qty-badge{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:2px 6px;font-size:10px;color:var(--text2)}
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px;margin-bottom:10px}
+.form-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.form-subtitle{font-size:11px;color:var(--text3);margin-bottom:14px}
+.field{margin-bottom:13px}
+.field-label{font-size:11px;color:var(--text2);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.opt-tag{font-size:10px;color:var(--text3);font-style:italic}
+.field select,.field input[type=text],.field input[type=number],.field textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 11px;color:var(--text);font-size:14px;outline:none;transition:border .15s;-webkit-appearance:none;appearance:none;font-family:inherit}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--gold-dim)}
+.field textarea{resize:none;min-height:80px;line-height:1.5}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 7L0 1h12z' fill='%238a6f2e'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.multisel{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 13px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;user-select:none}
+.chip.on{background:var(--gold-bg);border-color:var(--gold-dim);color:var(--gold)}
+.date-display{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 11px;color:var(--text3);font-size:14px}
+.photo-upload{border:2px dashed var(--border2);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;transition:border .15s;background:var(--bg3)}
+.photo-upload:hover{border-color:var(--gold-dim)}
+.photo-upload input{display:none}
+.submit-btn{width:100%;background:var(--gold);color:#000;border:none;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.03em;transition:all .15s;margin-top:3px}
+.submit-btn:hover{background:var(--gold-light)}
+.submit-btn:active{transform:scale(.98)}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed}
+.sec-btn{width:100%;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);padding:12px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;margin-top:7px}
+.sec-btn:hover{border-color:var(--gold-dim);color:var(--text)}
+.finance-btn{width:100%;background:transparent;border:1px solid var(--finance);border-radius:var(--radius);padding:14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;margin-top:3px;color:var(--finance-text)}
+.finance-btn:hover{background:var(--finance-bg)}
+.finance-btn:disabled{opacity:.4;cursor:not-allowed}
+.sku-result-card{background:var(--success-bg);border:1px solid var(--success);border-radius:var(--radius-lg);padding:15px;text-align:center;margin-bottom:14px;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.sku-result-label{font-size:10px;color:var(--success-text);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.sku-result-code{font-size:16px;font-family:monospace;font-weight:700;color:#7ecf72;letter-spacing:.04em;word-break:break-all}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:11px;padding:6px 0;border-bottom:1px solid var(--border)}
+.info-key{color:var(--text3);flex-shrink:0;margin-right:8px}
+.info-val{color:var(--text);font-weight:500;text-align:right;font-family:monospace;font-size:11px;word-break:break-all}
+.detail-panel{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:15px;margin-bottom:10px;animation:slideIn .2s ease}
+.detail-header{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.detail-thumb{width:68px;height:68px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border2);flex-shrink:0;background:var(--bg3);display:flex;align-items:center;justify-content:center}
+.detail-thumb img{width:100%;height:100%;object-fit:cover}
+.close-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 10px;color:var(--text3);font-size:12px;cursor:pointer;margin-left:auto;flex-shrink:0}
+.close-btn:hover{color:var(--text)}
+.status-actions{display:flex;gap:7px;margin-top:10px}
+.status-action-btn{flex:1;padding:10px 6px;border-radius:var(--radius);border:1px solid;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center}
+.btn-progress{background:var(--warn-bg);border-color:var(--warn);color:var(--warn-text)}
+.btn-listed{background:var(--info-bg);border-color:var(--info);color:var(--info-text)}
+.listing-field-group{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px;margin-bottom:10px}
+.listing-group-title{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.price-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag-input{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;color:var(--text);font-size:13px;outline:none;width:100%;font-family:inherit}
+.tag-input:focus{border-color:var(--gold-dim)}
+.tags-display{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{background:var(--bg4);border:1px solid var(--border2);border-radius:20px;padding:3px 9px;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.tag-remove{cursor:pointer;color:var(--text3);font-size:14px;line-height:1}
+.admin-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px;margin-bottom:10px}
+.admin-title{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:12px}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.user-row:last-child{border-bottom:none}
+.finance-card{background:var(--finance-bg);border:1px solid var(--finance);border-radius:var(--radius-lg);padding:15px;margin-bottom:10px;animation:slideIn .2s ease}
+.finance-title{font-size:13px;font-weight:700;color:var(--finance-text);margin-bottom:10px}
+.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.margin-display{background:#002a2a;border:1px solid var(--finance);border-radius:var(--radius);padding:10px;text-align:center;margin-top:8px}
+.bottom-nav{background:#111;border-top:1px solid var(--border2);display:flex;position:sticky;bottom:0;z-index:100}
+.bnav-btn{flex:1;padding:10px 5px;background:transparent;border:none;color:var(--text3);font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s;letter-spacing:.03em}
+.bnav-btn.active{color:var(--gold)}
+.bnav-icon{font-size:18px;line-height:1}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--success-bg);color:var(--success-text);padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;z-index:999;animation:toastIn .2s ease;border:1px solid var(--success);white-space:nowrap;max-width:90vw}
+.toast.warn{background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn)}
+.toast.err{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:10px;color:var(--text3);font-size:13px}
+.spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:.4}
+.config-banner{background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:14px;font-size:11px;color:var(--warn-text);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ══════════════════════════════════════════════════════
+   ⚙️  SIRF YEH LINE CHANGE KARO — Railway URL yahan daalo
+   ══════════════════════════════════════════════════════ */
+const API_URL = 'https://YOUR-APP.up.railway.app/api';
+/* ↑↑↑  Example: 'https://zeesy-backend-production.up.railway.app/api'  ↑↑↑ */
+
+/* ══ API HELPER ══════════════════════════════════════ */
+async function api(path, opts={}) {
+  const token = localStorage.getItem('zt');
+  const isForm = opts.body instanceof FormData;
+  const res = await fetch(`${API_URL}${path}`, {
+    ...opts,
+    headers: {
+      ...(!isForm && {'Content-Type':'application/json'}),
+      ...(token && {'Authorization':`Bearer ${token}`}),
+      ...opts.headers,
+    },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+/* ══ CONSTANTS ════════════════════════════════════════ */
+const VENDORS    = ['Zee.Sy Production','Local Vendor','Import Vendor'];
+const CATEGORIES = ['Ring','Necklace','Bracelet','Earrings','Pendant','Anklet','Set'];
+const COLORS     = ['Gold','Silver','Rose Gold','Dual Tone','Oxidised'];
+const SIZES      = ['6','7','8','9','10'];
+const SHOPIFY_COLS = ['Rings','Necklaces','Bracelets','Earrings','Pendants','Anklets','Sets','New Arrivals','Best Sellers','Sale'];
+
+const SC = s => ({READY_FOR_LISTING:'s-ready',IN_PROGRESS:'s-progress',LISTED_ON_SHOPIFY:'s-listed'}[s]||'s-ready');
+const SL = s => ({READY_FOR_LISTING:'Ready for Listing',IN_PROGRESS:'In Progress',LISTED_ON_SHOPIFY:'Listed on Shopify'}[s]||s||'—');
+const RS = r => ({WAREHOUSE:{background:'var(--success-bg)',color:'var(--success-text)',border:'1px solid var(--success)'},LISTING:{background:'var(--info-bg)',color:'var(--info-text)',border:'1px solid var(--info)'},FINANCE:{background:'var(--finance-bg)',color:'var(--finance-text)',border:'1px solid var(--finance)'},ADMIN:{background:'var(--gold-bg)',color:'var(--gold)',border:'1px solid var(--gold-dim)'}}[r]||{});
+const DD = d => new Date(d||Date.now()).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'});
+const CONFIGURED = !API_URL.includes('YOUR-APP');
+
+/* ══ APP ROOT ═════════════════════════════════════════ */
+function App() {
+  const [user,setUser]     = React.useState(null);
+  const [tab,setTab]       = React.useState('dashboard');
+  const [toast,setToast]   = React.useState(null);
+  const [booting,setBooting] = React.useState(true);
+
+  React.useEffect(()=>{
+    const token = localStorage.getItem('zt');
+    if (!token){setBooting(false);return;}
+    api('/auth/me').then(d=>{setUser(d.user);setTab(dt(d.user.role));}).catch(()=>localStorage.removeItem('zt')).finally(()=>setBooting(false));
+  },[]);
+
+  const showToast=(msg,type='ok')=>{setToast({msg,type});setTimeout(()=>setToast(null),2600);};
+  const dt = r => r==='WAREHOUSE'?'dashboard':r==='LISTING'?'listing':r==='FINANCE'?'finance':'dashboard';
+  const login  = u=>{setUser(u);setTab(dt(u.role));};
+  const logout = ()=>{localStorage.removeItem('zt');setUser(null);};
+
+  if (booting) return <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}><div className="loader"><div className="spinner"/><span>Loading...</span></div></div>;
+  if (!user)   return <LoginScreen onLogin={login} />;
+
+  const role = user.role;
+  const nav  = [];
+  if (role==='WAREHOUSE'||role==='ADMIN') nav.push({key:'dashboard',icon:'◈',label:'Home'});
+  if (role==='WAREHOUSE'||role==='ADMIN') nav.push({key:'inbound',icon:'⊕',label:'Inbound'});
+  if (role==='LISTING'||role==='ADMIN')   nav.push({key:'listing',icon:'◫',label:'Listing'});
+  if (role==='FINANCE'||role==='ADMIN')   nav.push({key:'finance',icon:'₨',label:'Finance'});
+  nav.push({key:'records',icon:'≡',label:'Records'});
+  if (role==='ADMIN') nav.push({key:'admin',icon:'⚙',label:'Admin'});
+
+  return (
+    <div className="app">
+      <div className="header">
+        <div className="logo">ZEE.SY<span>{role}</span></div>
+        <div className="header-right">
+          <span className="role-pill" style={RS(role)}>{role.slice(0,2)}</span>
+          <button className="logout-btn" onClick={logout}>Sign Out</button>
+        </div>
+      </div>
+      <div className="content">
+        {!CONFIGURED && <div className="config-banner">⚠️ Railway URL set nahi hai. HTML file mein <b>API_URL</b> update karen.</div>}
+        {tab==='dashboard'&&<Dashboard showToast={showToast}/>}
+        {tab==='inbound'  &&<InboundForm showToast={showToast} goBack={()=>setTab('dashboard')}/>}
+        {tab==='listing'  &&<ListingQueue showToast={showToast}/>}
+        {tab==='finance'  &&<FinanceModule showToast={showToast}/>}
+        {tab==='records'  &&<Records showToast={showToast}/>}
+        {tab==='admin'    &&<AdminPanel showToast={showToast}/>}
+      </div>
+      <div className="bottom-nav">
+        {nav.map(n=><button key={n.key} className={`bnav-btn ${tab===n.key?'active':''}`} onClick={()=>setTab(n.key)}><span className="bnav-icon">{n.icon}</span>{n.label}</button>)}
+      </div>
+      {toast&&<div className={`toast ${toast.type==='warn'?'warn':toast.type==='err'?'err':''}`}>{toast.msg}</div>}
+    </div>
+  );
+}
+
+/* ══ LOGIN ════════════════════════════════════════════ */
+function LoginScreen({onLogin}) {
+  const [email,setEmail]     = React.useState('');
+  const [pw,setPw]           = React.useState('');
+  const [show,setShow]       = React.useState(false);
+  const [loading,setLoading] = React.useState(false);
+  const [err,setErr]         = React.useState('');
+
+  const login = async () => {
+    if (!email||!pw){setErr('Email aur password daalen.');return;}
+    setLoading(true);setErr('');
+    try {
+      const d = await api('/auth/login',{method:'POST',body:JSON.stringify({email,password:pw})});
+      localStorage.setItem('zt',d.token);
+      onLogin(d.user);
+    } catch(e){setErr(e.message);}
+    finally{setLoading(false);}
+  };
+
+  return (
+    <div className="login-screen">
+      <div className="login-logo-text">ZEE.SY</div>
+      <div className="login-logo-sub">OPERATIONS PLATFORM</div>
+      <div className="login-tagline">Sign in to your account</div>
+      <div className="login-card">
+        <div className="login-field">
+          <label className="login-label">Email</label>
+          <input className={`login-input ${err?'err':''}`} type="email" placeholder="email@zeesy.pk" value={email} onChange={e=>{setEmail(e.target.value);setErr('');}} onKeyDown={e=>e.key==='Enter'&&login()}/>
+        </div>
+        <div className="login-field">
+          <label className="login-label">Password</label>
+          <div className="pw-wrap">
+            <input className={`login-input ${err?'err':''}`} type={show?'text':'password'} placeholder="Password" value={pw} onChange={e=>{setPw(e.target.value);setErr('');}} onKeyDown={e=>e.key==='Enter'&&login()} style={{paddingRight:'40px'}}/>
+            <button className="pw-eye" onClick={()=>setShow(!show)}>{show?'◑':'●'}</button>
+          </div>
+        </div>
+        {err&&<div className="login-error">{err}</div>}
+        <button className="login-btn" onClick={login} disabled={loading||!CONFIGURED}>
+          {loading?'Signing in...':CONFIGURED?'Sign In →':'Set API_URL first'}
+        </button>
+      </div>
+      <div className="api-note">
+        {CONFIGURED?<>Default: <code>admin@zeesy.pk / Admin@1234</code><br/>Pehle login ke baad change karen</>:<><code>API_URL</code> line 1 mein update karen → reload karen</>}
+      </div>
+    </div>
+  );
+}
+
+/* ══ DASHBOARD ════════════════════════════════════════ */
+function Dashboard({showToast}) {
+  const [stats,setStats]   = React.useState(null);
+  const [recent,setRecent] = React.useState([]);
+  const [loading,setLoading] = React.useState(true);
+
+  React.useEffect(()=>{
+    Promise.all([api('/dashboard/stats'),api('/dashboard/recent?limit=6')])
+      .then(([s,r])=>{setStats(s);setRecent(r.products);})
+      .catch(e=>showToast(e.message,'err'))
+      .finally(()=>setLoading(false));
+  },[]);
+
+  if (loading) return <div className="loader"><div className="spinner"/></div>;
+  return (
+    <div>
+      <div className="stat-grid stat-grid-2">
+        <div className="stat-card"><div className="stat-label">Today</div><div className="stat-val">{stats?.today||0}</div><div className="stat-sub">inbounded</div></div>
+        <div className="stat-card"><div className="stat-label">This Month</div><div className="stat-val">{stats?.month||0}</div><div className="stat-sub">total</div></div>
+        <div className="stat-card"><div className="stat-label">Pending</div><div className="stat-val" style={{color:'var(--warn-text)'}}>{stats?.status?.readyForListing||0}</div><div className="stat-sub">to list</div></div>
+        <div className="stat-card"><div className="stat-label">Listed</div><div className="stat-val" style={{color:'var(--info-text)'}}>{stats?.status?.listedOnShopify||0}</div><div className="stat-sub">on Shopify</div></div>
+      </div>
+      <div className="section-head">Recent Products</div>
+      {recent.length===0?<div className="empty-state"><div className="empty-icon">◎</div><div style={{fontSize:'13px'}}>No products yet</div></div>:recent.map(p=><MiniCard key={p.id} p={p}/>)}
+    </div>
+  );
+}
+
+function MiniCard({p}) {
+  return (
+    <div className="product-card" style={{cursor:'default'}}>
+      <div className="product-thumb">{p.photoUrl?<img src={p.photoUrl} alt=""/>:<span style={{fontSize:'20px',color:'var(--text3)'}}>◇</span>}</div>
+      <div className="product-info">
+        <div className="sku-badge">{p.sku}</div>
+        <div className="product-name">{p.category} · {Array.isArray(p.colors)?p.colors.join(', '):p.colors}</div>
+        <div className="product-meta">{p.vendor} · {DD(p.inboundedAt)} <span className={`status-pill ${SC(p.status)}`}>{SL(p.status)}</span></div>
+        <div style={{marginTop:'4px'}}><span className="qty-badge">Qty: {p.quantity}</span></div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ INBOUND FORM ═════════════════════════════════════ */
+function InboundForm({showToast,goBack}) {
+  const [vendor,setVendor]       = React.useState('');
+  const [category,setCategory]   = React.useState('');
+  const [colors,setColors]       = React.useState([]);
+  const [size,setSize]           = React.useState('');
+  const [qty,setQty]             = React.useState('');
+  const [notes,setNotes]         = React.useState('');
+  const [photo,setPhoto]         = React.useState(null);
+  const [photoFile,setPhotoFile] = React.useState(null);
+  const [submitting,setSubmitting] = React.useState(false);
+  const [success,setSuccess]     = React.useState(null);
+
+  const toggle = c => setColors(p=>p.includes(c)?p.filter(x=>x!==c):[...p,c]);
+  const handlePhoto = e => { const f=e.target.files[0];if(!f)return;setPhotoFile(f);const r=new FileReader();r.onload=ev=>setPhoto(ev.target.result);r.readAsDataURL(f); };
+
+  const submit = async () => {
+    if (!vendor||!category||colors.length===0||!qty){showToast('⚠ Fill required fields','warn');return;}
+    setSubmitting(true);
+    try {
+      const form=new FormData();
+      form.append('vendor',vendor);form.append('category',category);
+      form.append('colors',JSON.stringify(colors));form.append('size',size||'Free Size');
+      form.append('quantity',qty);form.append('notes',notes);
+      if (photoFile) form.append('photo',photoFile);
+      const d = await api('/products/inbound',{method:'POST',body:form});
+      setSuccess(d.product);showToast('✓ Product inbounded!');
+    } catch(e){showToast(e.message,'err');}
+    finally{setSubmitting(false);}
+  };
+
+  const reset = ()=>{setVendor('');setCategory('');setColors([]);setSize('');setQty('');setNotes('');setPhoto(null);setPhotoFile(null);setSuccess(null);};
+
+  if (success) return (
+    <div>
+      <div className="sku-result-card">
+        <div className="sku-result-label">✓ SKU Generated & Saved to Database</div>
+        <div className="sku-result-code">{success.sku}</div>
+        <div style={{fontSize:'11px',color:'#4a7a44',marginTop:'5px'}}>Ready for Listing · Qty: {success.quantity}</div>
+      </div>
+      <div className="form-card">
+        {[['Vendor',success.vendor],['Category',success.category],['Colors',success.colors.join(', ')],['Size',success.size],['Quantity',success.quantity],['Photo',success.photoUrl?'✓ Saved to Cloudinary':'Not uploaded']].map(([k,v])=><div className="info-row" key={k}><span className="info-key">{k}</span><span className="info-val">{v}</span></div>)}
+      </div>
+      {success.photoUrl&&<img src={success.photoUrl} alt="" style={{width:'100%',maxHeight:'160px',objectFit:'cover',borderRadius:'var(--radius)',border:'1px solid var(--border2)',marginBottom:'10px'}}/>}
+      <button className="submit-btn" onClick={reset}>+ Inbound Another</button>
+      <button className="sec-btn" onClick={goBack}>← Dashboard</button>
+    </div>
+  );
+
+  return (
+    <div className="form-card">
+      <div className="form-title"><span style={{color:'var(--gold)'}}>⊕</span> New Product Inbound</div>
+      <div className="form-subtitle">Vendor, category, color, quantity — required</div>
+      <div className="field"><div className="field-label">Vendor</div><select value={vendor} onChange={e=>setVendor(e.target.value)}><option value="">Select vendor...</option>{VENDORS.map(v=><option key={v}>{v}</option>)}</select></div>
+      <div className="field"><div className="field-label">Category</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="">Select category...</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+      <div className="field"><div className="field-label">Color</div><div className="multisel">{COLORS.map(c=><span key={c} className={`chip ${colors.includes(c)?'on':''}`} onClick={()=>toggle(c)}>{c}</span>)}</div></div>
+      <div className="field"><div className="field-label">Size <span className="opt-tag">optional</span></div><select value={size} onChange={e=>setSize(e.target.value)}><option value="">Free Size</option>{SIZES.map(s=><option key={s}>{s}</option>)}</select></div>
+      <div className="field"><div className="field-label">Quantity</div><input type="number" min="1" placeholder="Enter quantity..." value={qty} onChange={e=>setQty(e.target.value)}/></div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
+        <div className="field"><div className="field-label">Date</div><div className="date-display">{DD()}</div></div>
+        <div className="field"><div className="field-label">Year</div><div className="date-display">{new Date().getFullYear()}</div></div>
+      </div>
+      <div className="field"><div className="field-label">Photo <span className="opt-tag">optional</span></div>
+        <label className="photo-upload"><input type="file" accept="image/*" capture="environment" onChange={handlePhoto}/>
+          {photo?<img src={photo} alt="" style={{width:'100%',maxHeight:'130px',objectFit:'cover',borderRadius:'6px'}}/>:<><div style={{fontSize:'24px',color:'var(--text3)'}}>⊞</div><div style={{fontSize:'12px',color:'var(--text3)',marginTop:'5px'}}>Tap to capture or upload</div></>}
+        </label>
+        {photo&&<div style={{fontSize:'10px',color:'var(--success-text)',marginTop:'3px',textAlign:'center'}}>✓ Uploads to Cloudinary as SKU.jpg</div>}
+      </div>
+      <div className="field"><div className="field-label">Notes <span className="opt-tag">optional</span></div><textarea placeholder="Notes about this batch..." value={notes} onChange={e=>setNotes(e.target.value)}/></div>
+      <button className="submit-btn" onClick={submit} disabled={submitting}>{submitting?'Uploading & Saving...':'Submit & Generate SKU →'}</button>
+    </div>
+  );
+}
+
+/* ══ LISTING QUEUE ════════════════════════════════════ */
+function ListingQueue({showToast}) {
+  const [products,setProducts] = React.useState([]);
+  const [statusF,setStatusF]   = React.useState('READY_FOR_LISTING');
+  const [selected,setSelected] = React.useState(null);
+  const [loading,setLoading]   = React.useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try { const d=await api(`/products?status=${statusF}&limit=100`);setProducts(d.products); }
+    catch(e){showToast(e.message,'err');}
+    finally{setLoading(false);}
+  };
+  React.useEffect(()=>{load();setSelected(null);},[statusF]);
+  const sel = selected?products.find(p=>p.id===selected):null;
+
+  return (
+    <div>
+      <div className="filter-bar">
+        {[['READY_FOR_LISTING','Ready'],['IN_PROGRESS','In Progress'],['LISTED_ON_SHOPIFY','Listed']].map(([v,l])=><span key={v} className={`filter-chip ${statusF===v?'on':''}`} onClick={()=>setStatusF(v)}>{l}</span>)}
+      </div>
+      {sel&&<ListingForm key={sel.id} product={sel} showToast={showToast} onClose={()=>setSelected(null)} onSaved={load}/>}
+      {loading?<div className="loader"><div className="spinner"/></div>:
+        products.length===0?<div className="empty-state"><div className="empty-icon">◎</div><div style={{fontSize:'13px'}}>No products here</div></div>:
+        products.map(p=>(
+          <div key={p.id} className={`product-card ${selected===p.id?'selected':''}`} onClick={()=>setSelected(selected===p.id?null:p.id)}>
+            <div className="product-thumb">{p.photoUrl?<img src={p.photoUrl} alt=""/>:<span style={{fontSize:'20px',color:'var(--text3)'}}>◇</span>}</div>
+            <div className="product-info">
+              <div className="sku-badge">{p.sku}</div>
+              <div className="product-name">{p.category} · {Array.isArray(p.colors)?p.colors.join(', '):p.colors}</div>
+              <div className="product-meta">{p.vendor} · {DD(p.inboundedAt)} <span className={`status-pill ${SC(p.status)}`}>{SL(p.status)}</span></div>
+              {p.listingData?.title&&<div style={{fontSize:'11px',color:'var(--gold-dim)',marginTop:'3px',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>"{p.listingData.title}"</div>}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  );
+}
+
+function ListingForm({product:p,showToast,onClose,onSaved}) {
+  const ld=p.listingData||{};
+  const [title,setTitle]   = React.useState(ld.title||`${p.category} - ${Array.isArray(p.colors)?p.colors.join(' & '):p.colors}`);
+  const [desc,setDesc]     = React.useState(ld.description||'');
+  const [price,setPrice]   = React.useState(ld.retailPrice||'');
+  const [sale,setSale]     = React.useState(ld.salePrice||'');
+  const [col,setCol]       = React.useState(ld.collection||'');
+  const [sid,setSid]       = React.useState(ld.shopifyId||'');
+  const [ti,setTi]         = React.useState('');
+  const [tags,setTags]     = React.useState(ld.tags||[]);
+  const [mt,setMt]         = React.useState(ld.metaTitle||'');
+  const [md,setMd]         = React.useState(ld.metaDesc||'');
+  const [saving,setSaving] = React.useState(false);
+  const addTag=()=>{const t=ti.trim();if(t&&!tags.includes(t))setTags([...tags,t]);setTi('');};
+  const save=async(status)=>{
+    if(!title||!price){showToast('⚠ Title and price required','warn');return;}
+    if(status==='LISTED_ON_SHOPIFY'&&!sid){showToast('⚠ Shopify ID required','warn');return;}
+    setSaving(true);
+    try{
+      await api(`/listing/${p.id}`,{method:'PUT',body:JSON.stringify({title,description:desc,retailPrice:parseFloat(price),salePrice:sale?parseFloat(sale):undefined,collection:col,shopifyId:sid,tags,metaTitle:mt,metaDesc:md,status})});
+      showToast(`✓ ${status==='LISTED_ON_SHOPIFY'?'Listed on Shopify':'Saved'}`);onSaved();onClose();
+    }catch(e){showToast(e.message,'err');}finally{setSaving(false);}
+  };
+  return (
+    <div className="detail-panel">
+      <div className="detail-header">
+        <div className="detail-thumb">{p.photoUrl?<img src={p.photoUrl} alt=""/>:<span style={{fontSize:'22px',color:'var(--text3)'}}>◇</span>}</div>
+        <div style={{flex:1,minWidth:0}}><div className="sku-badge" style={{marginBottom:'3px'}}>{p.sku}</div><div style={{fontSize:'12px',color:'var(--text2)'}}>{p.category} · Qty {p.quantity}</div></div>
+        <button className="close-btn" onClick={onClose}>✕</button>
+      </div>
+      <div className="listing-field-group"><div className="listing-group-title">Product Info</div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Title</div><input type="text" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Product title..."/></div>
+        <div className="field" style={{marginBottom:'0'}}><div className="field-label">Description</div><textarea value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Shopify description..." style={{minHeight:'65px'}}/></div>
+      </div>
+      <div className="listing-field-group"><div className="listing-group-title">Pricing (PKR)</div>
+        <div className="price-row">
+          <div className="field" style={{marginBottom:'0'}}><div className="field-label">Retail Price</div><input type="number" value={price} onChange={e=>setPrice(e.target.value)} placeholder="0"/></div>
+          <div className="field" style={{marginBottom:'0'}}><div className="field-label">Sale <span className="opt-tag">opt</span></div><input type="number" value={sale} onChange={e=>setSale(e.target.value)} placeholder="0"/></div>
+        </div>
+      </div>
+      <div className="listing-field-group"><div className="listing-group-title">Shopify</div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Collection</div><select value={col} onChange={e=>setCol(e.target.value)} style={{background:'var(--bg2)'}}><option value="">Select...</option>{SHOPIFY_COLS.map(c=><option key={c}>{c}</option>)}</select></div>
+        <div className="field" style={{marginBottom:'0'}}><div className="field-label">Shopify Product ID <span className="opt-tag">after publishing</span></div><input type="text" value={sid} onChange={e=>setSid(e.target.value)} placeholder="e.g. 7834921038549"/></div>
+      </div>
+      <div className="listing-field-group"><div className="listing-group-title">Tags</div>
+        <div style={{display:'flex',gap:'6px'}}><input className="tag-input" placeholder="Add tag..." value={ti} onChange={e=>setTi(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'||e.key===',')addTag();}}/><button onClick={addTag} style={{background:'var(--bg4)',border:'1px solid var(--border2)',borderRadius:'var(--radius)',padding:'8px 11px',color:'var(--text2)',cursor:'pointer',flexShrink:0}}>+</button></div>
+        {tags.length>0&&<div className="tags-display">{tags.map(t=><span key={t} className="tag">{t}<span className="tag-remove" onClick={()=>setTags(tags.filter(x=>x!==t))}>×</span></span>)}</div>}
+      </div>
+      <div className="listing-field-group"><div className="listing-group-title">SEO</div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Meta Title <span className="opt-tag">opt</span></div><input type="text" value={mt} onChange={e=>setMt(e.target.value)} placeholder="SEO title..."/></div>
+        <div className="field" style={{marginBottom:'0'}}><div className="field-label">Meta Description <span className="opt-tag">opt</span></div><textarea value={md} onChange={e=>setMd(e.target.value)} placeholder="SEO description..." style={{minHeight:'55px'}}/></div>
+      </div>
+      <div className="status-actions">
+        <button className="status-action-btn btn-progress" onClick={()=>save('IN_PROGRESS')} disabled={saving}>Save · In Progress</button>
+        <button className="status-action-btn btn-listed" onClick={()=>save('LISTED_ON_SHOPIFY')} disabled={saving}>✓ Mark Listed</button>
+      </div>
+    </div>
+  );
+}
+
+/* ══ FINANCE ══════════════════════════════════════════ */
+function FinanceModule({showToast}) {
+  const [products,setProducts] = React.useState([]);
+  const [filter,setFilter]     = React.useState('unpriced');
+  const [selected,setSelected] = React.useState(null);
+  const [loading,setLoading]   = React.useState(true);
+  const load=async()=>{setLoading(true);try{const d=await api('/products?limit=200');setProducts(d.products);}catch(e){showToast(e.message,'err');}finally{setLoading(false);}};
+  React.useEffect(()=>{load();},[]);
+  const priced=products.filter(p=>p.financeData?.costPrice);
+  const unpriced=products.filter(p=>!p.financeData?.costPrice);
+  const filtered=filter==='unpriced'?unpriced:filter==='priced'?priced:products;
+  const sel=selected?products.find(p=>p.id===selected):null;
+  return (
+    <div>
+      <div className="stat-grid stat-grid-3">
+        <div className="stat-card"><div className="stat-label">Total</div><div className="stat-val">{products.length}</div></div>
+        <div className="stat-card"><div className="stat-label">Priced</div><div className="stat-val" style={{color:'var(--finance-text)'}}>{priced.length}</div></div>
+        <div className="stat-card"><div className="stat-label">Pending</div><div className="stat-val" style={{color:'var(--warn-text)'}}>{unpriced.length}</div></div>
+      </div>
+      <div className="filter-bar">{[['all','All'],['unpriced','Unpriced'],['priced','Priced']].map(([v,l])=><span key={v} className={`filter-chip ${filter===v?'on':''}`} onClick={()=>{setFilter(v);setSelected(null);}}>{l}</span>)}</div>
+      {sel&&<FinanceForm key={sel.id} product={sel} showToast={showToast} onClose={()=>setSelected(null)} onSaved={load}/>}
+      {loading?<div className="loader"><div className="spinner"/></div>:
+        filtered.length===0?<div className="empty-state"><div className="empty-icon">₨</div><div style={{fontSize:'13px'}}>No products</div></div>:
+        filtered.map(p=>(
+          <div key={p.id} className={`product-card ${selected===p.id?'selected':''}`} onClick={()=>setSelected(selected===p.id?null:p.id)}>
+            <div className="product-thumb">{p.photoUrl?<img src={p.photoUrl} alt=""/>:<span style={{fontSize:'20px',color:'var(--text3)'}}>◇</span>}</div>
+            <div className="product-info">
+              <div className="sku-badge">{p.sku}</div>
+              <div className="product-name">{p.category} · {Array.isArray(p.colors)?p.colors.join(', '):p.colors}</div>
+              <div className="product-meta">{p.vendor} · {DD(p.inboundedAt)}</div>
+              <div style={{marginTop:'4px',display:'flex',gap:'5px',flexWrap:'wrap'}}>
+                {p.financeData?.costPrice?<span style={{fontSize:'10px',padding:'2px 6px',background:'var(--finance-bg)',border:'1px solid var(--finance)',borderRadius:'4px',color:'var(--finance-text)'}}>Cost: PKR {p.financeData.costPrice}</span>:<span style={{fontSize:'10px',padding:'2px 6px',background:'var(--warn-bg)',border:'1px solid var(--warn)',borderRadius:'4px',color:'var(--warn-text)'}}>Awaiting Cost</span>}
+                {p.listingData?.retailPrice&&<span style={{fontSize:'10px',padding:'2px 6px',background:'var(--info-bg)',border:'1px solid var(--info)',borderRadius:'4px',color:'var(--info-text)'}}>Retail: PKR {p.listingData.retailPrice}</span>}
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  );
+}
+
+function FinanceForm({product:p,showToast,onClose,onSaved}) {
+  const fd=p.financeData||{};
+  const [cost,setCost]     = React.useState(fd.costPrice||'');
+  const [ship,setShip]     = React.useState(fd.shippingCost||'');
+  const [other,setOther]   = React.useState(fd.otherCost||'');
+  const [saving,setSaving] = React.useState(false);
+  const retail    = parseFloat(p.listingData?.retailPrice)||0;
+  const totalCost = (parseFloat(cost)||0)+(parseFloat(ship)||0)+(parseFloat(other)||0);
+  const margin    = retail>0&&totalCost>0?Math.round(((retail-totalCost)/retail)*100):null;
+  const save=async()=>{
+    if(!cost){showToast('⚠ Cost price required','warn');return;}
+    setSaving(true);
+    try{await api(`/finance/${p.id}`,{method:'PUT',body:JSON.stringify({costPrice:parseFloat(cost),shippingCost:parseFloat(ship)||0,otherCost:parseFloat(other)||0})});showToast('✓ Pricing saved');onSaved();onClose();}
+    catch(e){showToast(e.message,'err');}finally{setSaving(false);}
+  };
+  return (
+    <div className="finance-card">
+      <div className="finance-title">₨ Cost & Pricing Entry</div>
+      <div style={{display:'flex',gap:'10px',alignItems:'flex-start',marginBottom:'12px'}}>
+        <div style={{flex:1,minWidth:0}}><div className="sku-badge" style={{marginBottom:'4px'}}>{p.sku}</div><div style={{fontSize:'12px',color:'var(--text2)'}}>{p.category} · {Array.isArray(p.colors)?p.colors.join(', '):p.colors}</div></div>
+        <button className="close-btn" onClick={onClose}>✕</button>
+      </div>
+      <div className="cost-grid">
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label" style={{color:'var(--finance-text)'}}>Cost Price (PKR)</div><input type="number" value={cost} onChange={e=>setCost(e.target.value)} placeholder="0" style={{borderColor:'var(--finance)'}}/></div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Shipping <span className="opt-tag">opt</span></div><input type="number" value={ship} onChange={e=>setShip(e.target.value)} placeholder="0"/></div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Other <span className="opt-tag">opt</span></div><input type="number" value={other} onChange={e=>setOther(e.target.value)} placeholder="0"/></div>
+        <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Retail Price</div><div className="date-display" style={{fontSize:'13px'}}>{retail>0?`PKR ${retail}`:'Not set by LS'}</div></div>
+      </div>
+      {totalCost>0&&<div className="margin-display"><div style={{fontSize:'10px',color:'var(--finance-text)',opacity:.7,marginBottom:'3px'}}>Total Cost · Margin</div><div style={{fontSize:'18px',fontWeight:'700',color:margin===null?'var(--text3)':margin>=40?'var(--success-text)':margin>=20?'var(--warn-text)':'var(--danger-text)'}}>PKR {totalCost.toLocaleString()} · {margin!==null?`${margin}%`:'Set retail price'}</div></div>}
+      <button className="finance-btn" onClick={save} disabled={saving} style={{marginTop:'12px'}}>{saving?'Saving...':'Save Pricing ✓'}</button>
+    </div>
+  );
+}
+
+/* ══ RECORDS ══════════════════════════════════════════ */
+function Records({showToast}) {
+  const [products,setProducts] = React.useState([]);
+  const [search,setSearch]     = React.useState('');
+  const [vf,setVf]             = React.useState('');
+  const [cf,setCf]             = React.useState('');
+  const [sf,setSf]             = React.useState('');
+  const [selected,setSelected] = React.useState(null);
+  const [loading,setLoading]   = React.useState(false);
+
+  const load=async()=>{
+    setLoading(true);
+    try{const p=new URLSearchParams({limit:'100'});if(search)p.set('search',search);if(vf)p.set('vendor',vf);if(cf)p.set('category',cf);if(sf)p.set('status',sf);const d=await api(`/products?${p}`);setProducts(d.products);}
+    catch(e){showToast(e.message,'err');}finally{setLoading(false);}
+  };
+  React.useEffect(()=>{load();},[search,vf,cf,sf]);
+  const sel=selected?products.find(p=>p.id===selected):null;
+
+  return (
+    <div>
+      <div className="search-row"><input className="search-input" placeholder="Search SKU, vendor, category..." value={search} onChange={e=>{setSearch(e.target.value);setSelected(null);}}/></div>
+      <div className="filter-bar">{['',...VENDORS].map(v=><span key={v} className={`filter-chip ${vf===v?'on':''}`} onClick={()=>{setVf(v);setSelected(null);}}>{v||'All Vendors'}</span>)}</div>
+      <div className="filter-bar">{['',...CATEGORIES].map(c=><span key={c} className={`filter-chip ${cf===c?'on':''}`} onClick={()=>{setCf(c);setSelected(null);}}>{c||'All'}</span>)}</div>
+      <div className="filter-bar">{[['','All Status'],['READY_FOR_LISTING','Ready'],['IN_PROGRESS','In Progress'],['LISTED_ON_SHOPIFY','Listed']].map(([v,l])=><span key={v} className={`filter-chip ${sf===v?'on':''}`} onClick={()=>{setSf(v);setSelected(null);}}>{l}</span>)}</div>
+      {sel&&(
+        <div className="detail-panel">
+          <div className="detail-header">
+            <div className="detail-thumb">{sel.photoUrl?<img src={sel.photoUrl} alt=""/>:<span style={{fontSize:'22px',color:'var(--text3)'}}>◇</span>}</div>
+            <div style={{flex:1,minWidth:0}}><div className="sku-badge" style={{marginBottom:'3px'}}>{sel.sku}</div><div style={{fontSize:'13px',fontWeight:'500',color:'var(--text)'}}>{sel.category} · {Array.isArray(sel.colors)?sel.colors.join(', '):sel.colors}</div><div style={{fontSize:'11px',color:'var(--text3)',marginTop:'2px'}}>{sel.vendor} · {DD(sel.inboundedAt)}</div></div>
+            <button className="close-btn" onClick={()=>setSelected(null)}>✕</button>
+          </div>
+          {[['Size',sel.size],['Quantity',sel.quantity],['Status',SL(sel.status)],['Notes',sel.notes||'—']].map(([k,v])=><div className="info-row" key={k}><span className="info-key">{k}</span><span className="info-val">{v}</span></div>)}
+          {sel.listingData&&<><div className="section-head" style={{marginTop:'10px'}}>Listing</div>{[['Title',sel.listingData.title],['Price',sel.listingData.retailPrice?`PKR ${sel.listingData.retailPrice}`:'—'],['Collection',sel.listingData.collection||'—'],['Shopify ID',sel.listingData.shopifyId||'Not set']].map(([k,v])=><div className="info-row" key={k}><span className="info-key">{k}</span><span className="info-val">{v}</span></div>)}</>}
+          {sel.financeData&&<><div className="section-head" style={{marginTop:'10px'}}>Finance</div>{[['Cost',`PKR ${sel.financeData.costPrice}`],['Total',`PKR ${sel.financeData.totalCost}`],['Margin',sel.financeData.margin!=null?`${sel.financeData.margin}%`:'—']].map(([k,v])=><div className="info-row" key={k}><span className="info-key">{k}</span><span className="info-val">{v}</span></div>)}</>}
+        </div>
+      )}
+      <div className="section-head">{products.length} records</div>
+      {loading?<div className="loader"><div className="spinner"/></div>:products.length===0?<div className="empty-state"><div className="empty-icon">◎</div><div style={{fontSize:'13px'}}>No records found</div></div>:
+        products.map(p=>(
+          <div key={p.id} className={`product-card ${selected===p.id?'selected':''}`} onClick={()=>setSelected(selected===p.id?null:p.id)}>
+            <div className="product-thumb">{p.photoUrl?<img src={p.photoUrl} alt=""/>:<span style={{fontSize:'20px',color:'var(--text3)'}}>◇</span>}</div>
+            <div className="product-info">
+              <div className="sku-badge">{p.sku}</div>
+              <div className="product-name">{p.category} · {Array.isArray(p.colors)?p.colors.join(', '):p.colors}</div>
+              <div className="product-meta">{p.vendor} · {DD(p.inboundedAt)} <span className={`status-pill ${SC(p.status)}`}>{SL(p.status)}</span></div>
+              <div style={{marginTop:'4px',display:'flex',gap:'5px'}}><span className="qty-badge">Qty: {p.quantity}</span>{p.financeData?.margin!=null&&<span style={{fontSize:'10px',padding:'2px 6px',background:'var(--finance-bg)',border:'1px solid var(--finance)',borderRadius:'4px',color:'var(--finance-text)'}}>{p.financeData.margin}% margin</span>}</div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  );
+}
+
+/* ══ ADMIN ════════════════════════════════════════════ */
+function AdminPanel({showToast}) {
+  const [users,setUsers]   = React.useState([]);
+  const [stats,setStats]   = React.useState(null);
+  const [loading,setLoading] = React.useState(true);
+  const [editPw,setEditPw] = React.useState({});
+  const RI={WAREHOUSE:'⊞',LISTING:'◫',FINANCE:'₨',ADMIN:'◈'};
+  const RC={WAREHOUSE:'var(--success-text)',LISTING:'var(--info-text)',FINANCE:'var(--finance-text)',ADMIN:'var(--gold)'};
+
+  React.useEffect(()=>{
+    Promise.all([api('/admin/users'),api('/dashboard/stats')])
+      .then(([u,s])=>{setUsers(u.users);setStats(s);}).catch(e=>showToast(e.message,'err')).finally(()=>setLoading(false));
+  },[]);
+
+  const savePw=async(uid,name)=>{
+    const pw=editPw[uid]?.trim();if(!pw||pw.length<6){showToast('⚠ Min 6 chars','warn');return;}
+    try{await api(`/admin/users/${uid}`,{method:'PUT',body:JSON.stringify({password:pw})});showToast(`✓ ${name} password updated`);setEditPw(p=>({...p,[uid]:''}));}
+    catch(e){showToast(e.message,'err');}
+  };
+
+  if (loading) return <div className="loader"><div className="spinner"/></div>;
+  return (
+    <div>
+      {stats&&<div className="stat-grid stat-grid-2"><div className="stat-card" style={{gridColumn:'1/-1'}}><div className="stat-label">Total Products</div><div className="stat-val" style={{fontSize:'28px'}}>{stats.total}</div></div><div className="stat-card"><div className="stat-label">Pending</div><div className="stat-val" style={{color:'var(--warn-text)',fontSize:'18px'}}>{stats.status?.readyForListing}</div></div><div className="stat-card"><div className="stat-label">Listed</div><div className="stat-val" style={{color:'var(--info-text)',fontSize:'18px'}}>{stats.status?.listedOnShopify}</div></div></div>}
+      <div className="admin-section">
+        <div className="admin-title">⚙ Team Passwords</div>
+        {users.map(u=>(
+          <div key={u.id} className="user-row">
+            <div style={{width:'36px',height:'36px',borderRadius:'50%',background:'var(--bg3)',border:'1px solid var(--border2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',color:RC[u.role]||'var(--gold)',flexShrink:0}}>{RI[u.role]||'◈'}</div>
+            <div style={{flex:1,minWidth:0}}><div style={{fontSize:'13px',fontWeight:'600',color:'var(--text)'}}>{u.name}</div><div style={{fontSize:'10px',color:'var(--text3)'}}>{u.email} · {u.role}</div></div>
+            <div style={{display:'flex',gap:'5px',alignItems:'center',flexShrink:0}}>
+              <input style={{background:'var(--bg3)',border:'1px solid var(--border2)',borderRadius:'var(--radius)',padding:'6px 8px',color:'var(--text)',fontSize:'12px',outline:'none',width:'80px',fontFamily:'monospace'}} type="password" placeholder="new pw" value={editPw[u.id]||''} onChange={e=>setEditPw(p=>({...p,[u.id]:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter')savePw(u.id,u.name);}}/>
+              <button onClick={()=>savePw(u.id,u.name)} style={{background:'transparent',border:'1px solid var(--gold-dim)',borderRadius:'var(--radius)',padding:'6px 10px',color:'var(--gold)',fontSize:'11px',fontWeight:'600',cursor:'pointer'}}>Save</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="admin-section">
+        <div className="admin-title">◎ New User Register</div>
+        <RegisterForm showToast={showToast} onCreated={()=>api('/admin/users').then(d=>setUsers(d.users))}/>
+      </div>
+    </div>
+  );
+}
+
+function RegisterForm({showToast,onCreated}) {
+  const [email,setEmail]   = React.useState('');
+  const [name,setName]     = React.useState('');
+  const [pw,setPw]         = React.useState('');
+  const [role,setRole]     = React.useState('WAREHOUSE');
+  const [saving,setSaving] = React.useState(false);
+  const create=async()=>{
+    if(!email||!name||!pw){showToast('⚠ All fields required','warn');return;}
+    setSaving(true);
+    try{await api('/auth/register',{method:'POST',body:JSON.stringify({email,name,password:pw,role})});showToast(`✓ ${name} created`);setEmail('');setName('');setPw('');setRole('WAREHOUSE');onCreated();}
+    catch(e){showToast(e.message,'err');}finally{setSaving(false);}
+  };
+  return (
+    <div>
+      <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Name</div><input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Team member name"/></div>
+      <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Email</div><input type="text" value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@zeesy.pk"/></div>
+      <div className="field" style={{marginBottom:'10px'}}><div className="field-label">Password</div><input type="text" value={pw} onChange={e=>setPw(e.target.value)} placeholder="Min 6 chars"/></div>
+      <div className="field" style={{marginBottom:'12px'}}><div className="field-label">Role</div><select value={role} onChange={e=>setRole(e.target.value)}>{['WAREHOUSE','LISTING','FINANCE','ADMIN'].map(r=><option key={r}>{r}</option>)}</select></div>
+      <button className="submit-btn" onClick={create} disabled={saving}>{saving?'Creating...':'Create User →'}</button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
